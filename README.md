@@ -107,3 +107,12 @@ cd code/
 bash DSEBench.sh
 ```
 
+## Erratum
+
+We identified a transcription error in Table 4 (Hyperparameter Analysis) of the published paper. Specifically, the P@10 score on DSEBench with $k_q = 1$ was incorrectly reported as 0.3766 instead of 0.3776.
+
+| Table | Dataset | Hyperparameter | Metric | Reported | Corrected |
+|-------|---------|----------------|--------|----------|-----------|
+| Table 4 | DSEBench | $k_q = 1$ | P@10 | 0.3766 | **0.3776** |
+
+This correction does not affect the experimental trends, findings, or conclusions of the paper.
