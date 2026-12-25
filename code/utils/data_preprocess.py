@@ -43,8 +43,8 @@ def generate_node_dat(ori_datasets_file, ori_tags_file, out_node_file, out_corpu
         ntcir_id_map[r[2]] = r[1]
         corpus[node_id] = r.title + '\n' + r.description
         node_id += 1
-    for r in tags_df.itertuples():
-        record = [node_id, r[1], 1, tags_embeds[0]]
+    for tag_idx, r in enumerate(tags_df.itertuples()):
+        record = [node_id, r[1], 1, tags_embeds[tag_idx]]
         all_nodes.append(record)
         node_id_map[r[1]] = node_id
         corpus[node_id] = r.tag
