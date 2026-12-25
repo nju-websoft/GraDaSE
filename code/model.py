@@ -421,6 +421,9 @@ class GraDaSE(nn.Module):
         )
         self.top_k = top_k
         self.epsilon = torch.FloatTensor([1e-12]).cuda()
+        self.fusion_norm = nn.LayerNorm(
+            2 * embeddings_dimension + top_k + 1
+        )
         self.Scores = nn.Sequential(
             nn.Linear(embeddings_dimension + top_k + embeddings_dimension + 1, embeddings_dimension, bias=True),
             nn.LeakyReLU(0.1),
@@ -428,7 +431,7 @@ class GraDaSE(nn.Module):
         )
 
     def forward(self, features_list, e_feat, s_qt, type_emb, node_type, dataset, contexts):
-        s_ct, mask, dataset_word_ids = dataset
+        s_ct, mask, candidate_ids = dataset
         h = []
         for fc, feature in zip(self.fc_list, features_list):
             h.append(fc(feature))
@@ -436,7 +439,10 @@ class GraDaSE(nn.Module):
         r = type_emb[node_type]
         gh = self.GCNLayers(features_list, e_feat)
         qt = h[s_qt][:, :self.top_k, :].max(dim=1).values
-        dt = h[s_ct[:, 0]].max(dim=1).values
+        candidate_ids = torch.as_tensor(
+            candidate_ids, dtype=torch.long, device=h.device
+        )
+        dt = h.index_select(0, candidate_ids)
         tt_batch = []
         for context_id in contexts:
             th = h[torch.tensor(context_id).cuda()]
@@ -480,7 +486,7 @@ class GraDaSE(nn.Module):
         graph_scores = self.WeightScore1(graph_scores)
         graph_scores = graph_scores.squeeze(dim=-1)
         embed = torch.cat([qdh, graph_scores, qdt, text_score], dim=-1)
-        embed = F.normalize(embed, dim=-1)
+        embed = self.fusion_norm(embed)
         embed = self.Drop(embed)
         graph_scores = self.Scores(embed)
         graph_scores = graph_scores.squeeze(dim=-1)
