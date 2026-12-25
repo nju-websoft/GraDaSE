@@ -273,7 +273,7 @@ def run_model_FAERY(args):
                 scores = ranker(features_list,
                                 e_feat,
                                 batch['qt_seq'], type_emb, node_type,
-                                [batch['ct_seqs'], batch['mask_pos'], batch['dataset_input_ids'].to(device), ],
+                                [batch['ct_seqs'], batch['mask_pos'], batch['dataset']],
                                 batch['targets']
                                 )
                 batch['labels'] = torch.tensor(batch['labels'], dtype=torch.float).to(device)
@@ -299,8 +299,7 @@ def run_model_FAERY(args):
                     scores = ranker(features_list,
                                     e_feat,
                                     val_batch['qt_seq'], type_emb, node_type,
-                                    [val_batch['ct_seqs'], val_batch['mask_pos'],
-                                     val_batch['dataset_input_ids'].to(device), ],
+                                    [val_batch['ct_seqs'], val_batch['mask_pos'], val_batch['dataset']],
                                     val_batch['targets']
                                     )
                     val_batch['labels'] = torch.tensor(val_batch['labels'], dtype=torch.float).to(device)
@@ -343,7 +342,7 @@ def run_model_FAERY(args):
                 scores = ranker(features_list,
                                 e_feat,
                                 batch['qt_seq'], type_emb, node_type,
-                                [batch['ct_seqs'], batch['mask_pos'], batch['dataset_input_ids'].to(device), ],
+                                [batch['ct_seqs'], batch['mask_pos'], batch['dataset']],
                                 batch['targets']
                                 )
 
